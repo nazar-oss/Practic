@@ -6,6 +6,7 @@ import CatalogPage from '@/pages/CatalogPage'
 import BookDetailPage from '@/pages/BookDetailPage'
 import ProfilePage from '@/pages/ProfilePage'
 import AdminPage from '@/pages/AdminPage'
+import { AddBookForm } from '@/components/AddBookForm'
 
 import './App.css'
 
@@ -21,6 +22,7 @@ function App() {
           <Route path="/book/:id" element={<BookDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/add-book" element={<AddBookForm />} />
         </Routes>
       </AnimatePresence>
     </MotionConfig>
