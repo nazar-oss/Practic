@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import Button from '@/components/Button/Button'
+import { useAuth } from '@/context/AuthContext'
 import { useBorrow } from '@/context/BorrowContext'
 import type { Book } from '@/types/book'
 import './BookCard.css'
@@ -10,16 +12,29 @@ interface BookCardProps {
 }
 
 function BookCard({ book, onReserve }: BookCardProps) {
+  const { isAuthenticated } = useAuth()
   const { addBorrow, isBookReserved } = useBorrow()
+  const navigate = useNavigate()
+
   const isReserved = isBookReserved(book.id)
   const isAvailable = book.available > 0
 
+  const handleClick = async () => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+
+    try {
+      await addBorrow(book)
+      onReserve(book)
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Помилка бронювання')
+    }
+  }
+
   return (
-    <motion.article
-      className="book-card"
-      layout
-      whileHover={{ y: -6 }}
-    >
+    <motion.article className="book-card" layout whileHover={{ y: -6 }}>
       <div className="book-card__cover" aria-hidden="true">
         <span className="book-card__cover-mark">ЧИТАЙ</span>
       </div>
@@ -40,15 +55,12 @@ function BookCard({ book, onReserve }: BookCardProps) {
         <Button
           label={
             isReserved
-              ? 'Заброньовано'
+              ? 'На вашій полиці'
               : isAvailable
-                ? 'Забронювати'
+                ? 'Взяти книгу'
                 : 'Немає в наявності'
           }
-          onClick={() => {
-            addBorrow(book)
-            onReserve(book)
-          }}
+          onClick={handleClick}
           variant="primary"
           disabled={!isAvailable || isReserved}
         />

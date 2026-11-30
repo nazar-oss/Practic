@@ -1,6 +1,6 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
-
+import LoginPage from '@/pages/LoginPage'
 import HomePage from '@/pages/HomePage'
 import CatalogPage from '@/pages/CatalogPage'
 import BookDetailPage from '@/pages/BookDetailPage'
@@ -23,6 +23,7 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/add-book" element={<AddBookForm />} />
+          <Route path="/login" element={<LoginPage />} />
         </Routes>
       </AnimatePresence>
     </MotionConfig>

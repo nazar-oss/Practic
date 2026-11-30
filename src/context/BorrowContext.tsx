@@ -9,80 +9,110 @@ import {
 import type { ReactNode } from 'react'
 import type { Book } from '@/types/book'
 import type { BorrowContextType, BorrowItem } from '@/types/borrow'
-
-const STORAGE_KEY = 'elibrary_borrowed_books'
+import { API_BASE_URL, useAuth } from '@/context/AuthContext'
 
 const BorrowContext = createContext<BorrowContextType | undefined>(undefined)
 
-function isBook(value: unknown): value is Book {
-  if (typeof value !== 'object' || value === null) return false
-
-  const book = value as Record<string, unknown>
-  return (
-    typeof book.id === 'number' &&
-    typeof book.genre === 'string' &&
-    typeof book.title === 'string' &&
-    typeof book.author === 'string' &&
-    typeof book.year === 'number' &&
-    typeof book.available === 'number'
-  )
+interface ApiLoanRecord {
+  id: number
+  borrowedAt: string
+  book: {
+    id: number
+    title: string
+    author: string
+    publishYear?: number | null
+    category?: { name: string } | null
+  }
 }
 
-function isBorrowItem(value: unknown): value is BorrowItem {
-  if (typeof value !== 'object' || value === null) return false
+export function BorrowProvider({ children }: { children: ReactNode }) {
+  const { token, isAuthenticated } = useAuth()
+  const [borrowedBooks, setBorrowedBooks] = useState<BorrowItem[]>([])
 
-  const item = value as Record<string, unknown>
-  return isBook(item.book) && typeof item.reservedAt === 'string'
-}
-
-function readBorrowedBooks(): BorrowItem[] {
-  if (typeof window === 'undefined') return []
-
-  try {
-    const storedValue = window.localStorage.getItem(STORAGE_KEY)
-    if (storedValue === null) return []
-
-    const parsedValue: unknown = JSON.parse(storedValue)
-    if (Array.isArray(parsedValue) && parsedValue.every(isBorrowItem)) {
-      return parsedValue
+  const refreshBorrows = useCallback(async () => {
+    if (!token) {
+      setBorrowedBooks([])
+      return
     }
 
-    console.error(`Invalid borrowed books data in localStorage key "${STORAGE_KEY}".`)
-  } catch (error) {
-    console.error('Failed to read borrowed books from localStorage.', error)
-  }
+    try {
+      const res = await fetch(`${API_BASE_URL}/loans/my`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!res.ok) return
 
-  return []
-}
-
-interface BorrowProviderProps {
-  children: ReactNode
-}
-
-export function BorrowProvider({ children }: BorrowProviderProps) {
-  const [borrowedBooks, setBorrowedBooks] = useState<BorrowItem[]>(readBorrowedBooks)
+      const data = (await res.json()) as ApiLoanRecord[]
+      const mapped: BorrowItem[] = data.map((item) => ({
+        loanId: item.id,
+        reservedAt: item.borrowedAt,
+        book: {
+          id: item.book.id,
+          title: item.book.title,
+          author: item.book.author,
+          genre: item.book.category?.name || 'ЛІТЕРАТУРА',
+          year: item.book.publishYear || 2024,
+          available: 1,
+        },
+      }))
+      setBorrowedBooks(mapped)
+    } catch (error) {
+      console.error('Не вдалося завантажити особисту полицю:', error)
+    }
+  }, [token])
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(borrowedBooks))
-    } catch (error) {
-      console.error('Failed to save borrowed books to localStorage.', error)
+    if (isAuthenticated) {
+      void refreshBorrows()
+    } else {
+      setBorrowedBooks([])
     }
-  }, [borrowedBooks])
+  }, [isAuthenticated, refreshBorrows])
 
-  const addBorrow = useCallback((book: Book) => {
-    setBorrowedBooks((currentBooks) =>
-      currentBooks.some((item) => item.book.id === book.id)
-        ? currentBooks
-        : [...currentBooks, { book, reservedAt: new Date().toISOString() }],
-    )
-  }, [])
+  const addBorrow = useCallback(
+    async (book: Book) => {
+      if (!token) {
+        throw new Error('Увійдіть в акаунт, щоб взяти книгу на полицю.')
+      }
 
-  const removeBorrow = useCallback((bookId: number) => {
-    setBorrowedBooks((currentBooks) =>
-      currentBooks.filter((item) => item.book.id !== bookId),
-    )
-  }, [])
+      const res = await fetch(`${API_BASE_URL}/loans`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ bookId: book.id }),
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error || 'Не вдалося забронювати книгу.')
+      }
+
+      await refreshBorrows()
+    },
+    [token, refreshBorrows],
+  )
+
+  const removeBorrow = useCallback(
+    async (bookId: number) => {
+      if (!token) return
+      const target = borrowedBooks.find((item) => item.book.id === bookId)
+      if (!target?.loanId) return
+
+      const res = await fetch(`${API_BASE_URL}/loans/${target.loanId}/return`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || 'Помилка повернення книги.')
+      }
+
+      await refreshBorrows()
+    },
+    [token, borrowedBooks, refreshBorrows],
+  )
 
   const clearBorrows = useCallback(() => {
     setBorrowedBooks([])
@@ -98,6 +128,7 @@ export function BorrowProvider({ children }: BorrowProviderProps) {
       borrowedBooks,
       addBorrow,
       removeBorrow,
+      refreshBorrows,
       clearBorrows,
       isBookReserved,
       totalReserved: borrowedBooks.length,
@@ -106,6 +137,7 @@ export function BorrowProvider({ children }: BorrowProviderProps) {
       borrowedBooks,
       addBorrow,
       removeBorrow,
+      refreshBorrows,
       clearBorrows,
       isBookReserved,
     ],
@@ -118,7 +150,6 @@ export function BorrowProvider({ children }: BorrowProviderProps) {
   )
 }
 
-// The context hook belongs with its provider, though Fast Refresh expects component-only exports.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useBorrow(): BorrowContextType {
   const context = useContext(BorrowContext)
