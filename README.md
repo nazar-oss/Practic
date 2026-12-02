@@ -37,3 +37,10 @@ npm install
 # Створіть файл .env та вкажіть DATABASE_URL, JWT_SECRET, PORT=5000
 npx prisma migrate deploy
 npm run dev
+```
+### 2. Frontend
+```bash
+npm install
+# За потреби створіть .env та вкажіть VITE_API_URL=http://localhost:5000/api
+npm run dev
+```

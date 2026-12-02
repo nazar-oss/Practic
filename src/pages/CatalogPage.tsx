@@ -128,12 +128,12 @@ function CatalogPage() {
         onClose={() => setSelectedBook(null)}
         title="Статус бронювання"
       >
-        <div style={{ textAlign: 'center', padding: '1rem 0' }}>
-          <p style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>
-            Книгу <strong>«{selectedBook?.title}»</strong> успішно заброньовано!
-          </p>
-          <p style={{ color: '#666' }}>Автор: {selectedBook?.author}</p>
-        </div>
+      <div className="modal-book-info">
+        <p className="modal-book-info__title">
+          Книгу <strong>«{selectedBook?.title}»</strong> успішно заброньовано!
+        </p>
+        <p className="modal-book-info__author">Автор: {selectedBook?.author}</p>
+      </div>
       </Modal>
     </main>
     </PageWrapper>

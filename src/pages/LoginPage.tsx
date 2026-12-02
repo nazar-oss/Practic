@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PageWrapper } from '@/components/PageWrapper'
 import { useAuth } from '@/context/AuthContext'
+import './AuthPages.css'
 
 function LoginPage() {
   const [isRegisterMode, setIsRegisterMode] = useState(false)
@@ -46,85 +47,61 @@ function LoginPage() {
           <span className="catalog-header__caption">Авторизація читача</span>
         </header>
 
-        <section
-          className="catalog-section"
-          style={{ maxWidth: '420px', margin: '2rem auto' }}
-        >
+        <section className="catalog-section auth-section">
           <h1>{isRegisterMode ? 'Реєстрація' : 'Вхід у кабінет'}</h1>
 
-          <form
-            onSubmit={handleSubmit}
-            style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
-          >
+          <form onSubmit={handleSubmit} className="auth-form">
             {isRegisterMode && (
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                <span>Прізвище та ім&apos;я</span>
+              <label className="auth-field">
+                <span>Прізвище та ім'я</span>
                 <input
                   type="text"
                   required
+                  className="auth-field__input"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Іван Петренко"
-                  style={{ padding: '0.6rem', borderRadius: '8px', border: '1px solid #ccc' }}
                 />
               </label>
             )}
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            <label className="auth-field">
               <span>Email</span>
               <input
                 type="email"
                 required
+                className="auth-field__input"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="reader@example.com"
-                style={{ padding: '0.6rem', borderRadius: '8px', border: '1px solid #ccc' }}
               />
             </label>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            <label className="auth-field">
               <span>Пароль (мін. 6 символів)</span>
               <input
                 type="password"
                 required
                 minLength={6}
+                className="auth-field__input"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••"
-                style={{ padding: '0.6rem', borderRadius: '8px', border: '1px solid #ccc' }}
               />
             </label>
 
-            {error && (
-              <p style={{ color: '#c62828', margin: 0, fontSize: '0.9rem' }}>
-                {error}
-              </p>
-            )}
+            {error && <p className="auth-error">{error}</p>}
 
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                padding: '0.85rem 1.5rem',
-                borderRadius: '999px',
-                border: 'none',
-                backgroundColor: '#064e3b',
-                color: '#fff',
-                fontWeight: 600,
-                fontSize: '1rem',
-                cursor: loading ? 'not-allowed' : 'pointer',
-              }}
-            >
+            <button type="submit" disabled={loading} className="auth-submit">
               {loading
                 ? 'Зачекайте...'
                 : isRegisterMode
                   ? 'Зареєструватися'
                   : 'Увійти'}
             </button>
-
           </form>
 
-          <p style={{ marginTop: '1rem', fontSize: '0.95rem' }}>
+          <p className="auth-switch">
             {isRegisterMode ? 'Вже маєте акаунт?' : 'Ще не зареєстровані?'}{' '}
             <button
               type="button"
@@ -132,14 +109,7 @@ function LoginPage() {
                 setIsRegisterMode(!isRegisterMode)
                 setError('')
               }}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#1d4ed8',
-                textDecoration: 'underline',
-                cursor: 'pointer',
-                padding: 0,
-              }}
+              className="auth-switch__btn"
             >
               {isRegisterMode ? 'Увійти' : 'Створити акаунт'}
             </button>

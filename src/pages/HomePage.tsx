@@ -71,7 +71,7 @@ function HomePage() {
   return (
     <PageWrapper>
       <main className="catalog-page">
-       <header className="catalog-header">
+        <header className="catalog-header">
           <Link className="catalog-brand" to="/" aria-label="Електронна бібліотека">
             <span className="catalog-brand__icon" aria-hidden="true">
               е
@@ -79,57 +79,15 @@ function HomePage() {
             <span>Книгосвіт</span>
           </Link>
 
-          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+          <div className="catalog-nav">
             {isAuthenticated ? (
-              <Link
-                to="/profile"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.6rem',
-                  padding: '0.55rem 1.1rem',
-                  borderRadius: '999px',
-                  backgroundColor: '#064e3b',
-                  color: '#ffffff',
-                  textDecoration: 'none',
-                  fontWeight: 600,
-                  fontSize: '0.9rem',
-                  boxShadow: '0 2px 8px rgba(6, 78, 59, 0.18)',
-                  transition: 'opacity 0.2s',
-                }}
-              >
+              <Link to="/profile" className="nav-pill-btn nav-pill-btn--profile">
                 <span>Моя полиця</span>
-                <span
-                  style={{
-                    backgroundColor: '#10b981',
-                    color: '#022c22',
-                    padding: '0.1rem 0.55rem',
-                    borderRadius: '999px',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                  }}
-                >
-                  {totalReserved}
-                </span>
-                <span style={{ opacity: 0.85, fontWeight: 400 }}>
-                  | {user?.fullName}
-                </span>
+                <span className="nav-pill-badge">{totalReserved}</span>
+                <span className="nav-pill-user">| {user?.fullName}</span>
               </Link>
             ) : (
-              <Link
-                to="/login"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  padding: '0.55rem 1.25rem',
-                  borderRadius: '999px',
-                  backgroundColor: '#064e3b',
-                  color: '#ffffff',
-                  textDecoration: 'none',
-                  fontWeight: 600,
-                  fontSize: '0.9rem',
-                }}
-              >
+              <Link to="/login" className="nav-pill-btn nav-pill-btn--login">
                 Увійти / Реєстрація
               </Link>
             )}
@@ -210,16 +168,17 @@ function HomePage() {
         <footer className="catalog-footer">
           Система управління електронною бібліотекою та каталогом книг
         </footer>
+
         <Modal
           isOpen={!!selectedBook}
           onClose={() => setSelectedBook(null)}
           title="Книгу додано на полицю"
         >
-          <div style={{ textAlign: 'center', padding: '1rem 0' }}>
-            <p style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>
+          <div className="modal-book-info">
+            <p className="modal-book-info__title">
               Книгу <strong>«{selectedBook?.title}»</strong> успішно взято!
             </p>
-            <p style={{ color: '#666' }}>Автор: {selectedBook?.author}</p>
+            <p className="modal-book-info__author">Автор: {selectedBook?.author}</p>
           </div>
         </Modal>
       </main>

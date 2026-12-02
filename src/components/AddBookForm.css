@@ -1,0 +1,91 @@
+.add-book-card {
+  max-width: 480px;
+  margin: 24px auto;
+  padding: 24px;
+  background-color: #ffffff;
+  border: 1px solid #e3e9e5;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(32 67 52 / 6%);
+}
+
+.add-book-card__title {
+  margin: 0 0 18px;
+  color: #1c382c;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.4rem;
+}
+
+.add-book-field {
+  margin-bottom: 14px;
+}
+
+.add-book-field--last {
+  margin-bottom: 18px;
+}
+
+.add-book-field__label {
+  display: block;
+  color: #263a30;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.add-book-field__input {
+  width: 100%;
+  padding: 9px 12px;
+  margin-top: 5px;
+  border: 1px solid #cbd8d0;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #263a30;
+  font: inherit;
+}
+
+.add-book-field__input:focus {
+  outline: 2px solid #176b55;
+  outline-offset: 1px;
+}
+
+.add-book-field__error {
+  margin-top: 4px;
+  color: #cf222e;
+  font-size: 13px;
+}
+
+.add-book-submit {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
+  background-color: #064e3b;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.add-book-submit:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.add-book-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.add-book-status {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.add-book-status--success {
+  background-color: #dafbe1;
+  color: #116329;
+}
+
+.add-book-status--error {
+  background-color: #ffebe9;
+  color: #cf222e;
+}

@@ -291,3 +291,65 @@
     gap: 0.35rem;
   }
 }
+
+/* Навігаційні кнопки в шапці */
+.catalog-nav {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.nav-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background-color: #064e3b;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: opacity 0.2s ease;
+}
+
+.nav-pill-btn:hover {
+  opacity: 0.9;
+}
+
+.nav-pill-btn--profile {
+  gap: 0.6rem;
+  padding: 0.55rem 1.1rem;
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.18);
+}
+
+.nav-pill-btn--login {
+  padding: 0.55rem 1.25rem;
+}
+
+.nav-pill-badge {
+  background-color: #10b981;
+  color: #022c22;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.nav-pill-user {
+  opacity: 0.85;
+  font-weight: 400;
+}
+
+/* Вміст модального вікна */
+.modal-book-info {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.modal-book-info__title {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.modal-book-info__author {
+  color: #666666;
+}

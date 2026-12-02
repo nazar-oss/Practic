@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE_URL, useAuth } from '@/context/AuthContext';
+import './AddBookForm.css';
 
 interface Category {
   id: number;
@@ -14,6 +16,8 @@ interface FormErrors {
 }
 
 export const AddBookForm: React.FC = () => {
+  const { token } = useAuth();
+
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [isbn, setIsbn] = useState('');
@@ -22,13 +26,16 @@ export const AddBookForm: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
 
   const [errors, setErrors] = useState<FormErrors>({});
-  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/categories');
+        const res = await fetch(`${API_BASE_URL}/categories`);
         if (res.ok) {
           const data: Category[] = await res.json();
           setCategories(data);
@@ -43,7 +50,7 @@ export const AddBookForm: React.FC = () => {
         });
       }
     };
-    fetchCategories();
+    void fetchCategories();
   }, []);
 
   const validate = (): boolean => {
@@ -80,9 +87,16 @@ export const AddBookForm: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch('http://localhost:5000/api/books', {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const response = await fetch(`${API_BASE_URL}/books`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           title: title.trim(),
           author: author.trim(),
@@ -122,68 +136,70 @@ export const AddBookForm: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: '480px', margin: '24px auto', padding: '20px', border: '1px solid #d0d7de', borderRadius: '8px' }}>
-      <h2>Додавання нової книги («eКнигосвіт»)</h2>
+    <div className="add-book-card">
+      <h2 className="add-book-card__title">Додавання нової книги («eКнигосвіт»)</h2>
       <form onSubmit={handleSubmit} noValidate>
-        <div style={{ marginBottom: '12px' }}>
-          <label>Назва книги *</label>
+        <div className="add-book-field">
+          <label className="add-book-field__label">Назва книги *</label>
           <input
             type="text"
             name="title"
+            className="add-book-field__input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Наприклад: Тіні забутих предків"
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
           />
-          {errors.title && <div style={{ color: '#cf222e', fontSize: '13px' }}>{errors.title}</div>}
+          {errors.title && <div className="add-book-field__error">{errors.title}</div>}
         </div>
 
-        <div style={{ marginBottom: '12px' }}>
-          <label>Автор *</label>
+        <div className="add-book-field">
+          <label className="add-book-field__label">Автор *</label>
           <input
             type="text"
             name="author"
+            className="add-book-field__input"
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
             placeholder="Наприклад: Михайло Коцюбинський"
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
           />
-          {errors.author && <div style={{ color: '#cf222e', fontSize: '13px' }}>{errors.author}</div>}
+          {errors.author && <div className="add-book-field__error">{errors.author}</div>}
         </div>
 
-        <div style={{ marginBottom: '12px' }}>
-          <label>ISBN *</label>
+        <div className="add-book-field">
+          <label className="add-book-field__label">ISBN *</label>
           <input
             type="text"
             name="isbn"
+            className="add-book-field__input"
             value={isbn}
             onChange={(e) => setIsbn(e.target.value)}
             placeholder="978-966-03-8913-7"
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
           />
-          {errors.isbn && <div style={{ color: '#cf222e', fontSize: '13px' }}>{errors.isbn}</div>}
+          {errors.isbn && <div className="add-book-field__error">{errors.isbn}</div>}
         </div>
 
-        <div style={{ marginBottom: '12px' }}>
-          <label>Рік видання</label>
+        <div className="add-book-field">
+          <label className="add-book-field__label">Рік видання</label>
           <input
             type="number"
             name="publishYear"
+            className="add-book-field__input"
             value={publishYear}
             onChange={(e) => setPublishYear(e.target.value)}
             placeholder="1911"
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
           />
-          {errors.publishYear && <div style={{ color: '#cf222e', fontSize: '13px' }}>{errors.publishYear}</div>}
+          {errors.publishYear && (
+            <div className="add-book-field__error">{errors.publishYear}</div>
+          )}
         </div>
 
-        <div style={{ marginBottom: '16px' }}>
-          <label>Категорія *</label>
+        <div className="add-book-field add-book-field--last">
+          <label className="add-book-field__label">Категорія *</label>
           <select
             name="categoryId"
+            className="add-book-field__input"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            style={{ width: '100%', padding: '8px', marginTop: '4px' }}
           >
             {categories.length === 0 ? (
               <option value="">Завантаження категорій...</option>
@@ -195,13 +211,15 @@ export const AddBookForm: React.FC = () => {
               ))
             )}
           </select>
-          {errors.categoryId && <div style={{ color: '#cf222e', fontSize: '13px' }}>{errors.categoryId}</div>}
+          {errors.categoryId && (
+            <div className="add-book-field__error">{errors.categoryId}</div>
+          )}
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          style={{ padding: '10px 18px', backgroundColor: '#1f6feb', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+          className="add-book-submit"
         >
           {isSubmitting ? 'Надсилання...' : 'Надіслати'}
         </button>
@@ -209,13 +227,7 @@ export const AddBookForm: React.FC = () => {
 
       {statusMessage && (
         <div
-          style={{
-            marginTop: '16px',
-            padding: '10px',
-            borderRadius: '6px',
-            backgroundColor: statusMessage.type === 'success' ? '#dafbe1' : '#ffebe9',
-            color: statusMessage.type === 'success' ? '#116329' : '#cf222e',
-          }}
+          className={`add-book-status add-book-status--${statusMessage.type}`}
         >
           {statusMessage.text}
         </div>
